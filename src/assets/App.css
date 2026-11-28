@@ -112,6 +112,8 @@ a {
 .navbar {
   position: relative;
   z-index: 5;
+  display: flex;
+  align-items: center;
   width: 100%;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -162,7 +164,7 @@ a {
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
-  display: flex;
+  display: none;
   flex-direction: column;
   width: min(100%, 320px);
   padding: 8px;
@@ -172,8 +174,8 @@ a {
   box-shadow: var(--shadow-card);
 }
 
-.navbar-menu[hidden] {
-  display: none;
+.navbar-menu.is-open {
+  display: flex;
 }
 
 .navbar-item {
@@ -203,6 +205,40 @@ a {
   color: #812d27;
   background: #fff2f0;
   border-color: #edc8c3;
+}
+
+@media (min-width: 880px) {
+  .navbar-toggle {
+    display: none;
+  }
+
+  .navbar-menu,
+  .navbar-menu.is-open {
+    position: static;
+    display: flex;
+    flex: 1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    width: auto;
+    padding: 6px;
+    box-shadow: none;
+    border: 0;
+    background: transparent;
+  }
+
+  .navbar-item {
+    padding: 9px 8px;
+    white-space: nowrap;
+  }
+
+  .navbar-logout {
+    align-self: center;
+    flex: 0 0 auto;
+    margin: 0 0 0 4px;
+    padding: 7px 10px;
+    white-space: nowrap;
+  }
 }
 
 .header {

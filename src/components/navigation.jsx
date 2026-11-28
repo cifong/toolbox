@@ -50,7 +50,6 @@ export default function Navigation() {
             <div
                 className={`navbar-menu${isOpen ? " is-open" : ""}`}
                 id="primary-navigation"
-                hidden={!isOpen}
             >
                 {navigationItems.map(({ to, label }) => (
                     <NavLink
