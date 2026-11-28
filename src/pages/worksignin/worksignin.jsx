@@ -50,7 +50,16 @@ export default function Worksignin() {
         punchInTime: null
     });
     const [status, setStatus] = React.useState('');
+    const [confirmingReclock, setConfirmingReclock] = React.useState(false);
     const handleSign = () => {
+        if (workTime.punchInTime) {
+            setConfirmingReclock(true);
+            setStatus('');
+            return;
+        }
+        recordClockIn();
+    };
+    const recordClockIn = () => {
         const fields = [
             ['workingHours', 12], ['workingMinutes', 59],
             ['lunchBreakHours', 2], ['lunchBreakMinutes', 59],
@@ -69,6 +78,10 @@ export default function Worksignin() {
         });
         setStatus('Clock-in recorded. Your estimated clock-out time is shown below.');
     };
+    const confirmReclock = () => {
+        setConfirmingReclock(false);
+        recordClockIn();
+    };
     const handleConfig = (e) => {
         const value = +e.target.value;
         const name = e.target.name;
@@ -84,6 +97,11 @@ export default function Worksignin() {
             <h1 className="page-title">Work Sign In</h1>
             <p className="page-description">Set your work and break durations, then clock in to estimate your finish time.</p>
             <button type="button" className="clock-in-button" onClick={handleSign}>{workTime.punchInTime ? 'Clock in again' : 'Clock in now'}</button>
+            {confirmingReclock && <div role="group" aria-label="Confirm clock-in replacement">
+                <p>Are you sure you want to replace your existing clock-in time?</p>
+                <button type="button" onClick={() => setConfirmingReclock(false)}>Cancel</button>
+                <button type="button" onClick={confirmReclock}>Confirm re-clock</button>
+            </div>}
             <p className="status-message" role="status" aria-live="polite">{status}</p>
 
             <section className="work-settings" aria-label="Work duration settings">

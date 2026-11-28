@@ -110,6 +110,7 @@ export default function HabitTrack() {
     const { token } = useAuth();
     const [habitlist, setHabitList] = useStorage(`habitlist${token}`, []);
     const [status, setStatus] = React.useState('');
+    const [confirmingClear, setConfirmingClear] = React.useState(false);
     const addHabitListItem = (name) => {
         if (!name.trim().length) {
             setStatus('Enter a habit name before adding it.');
@@ -154,6 +155,11 @@ export default function HabitTrack() {
         });
         setStatus('This week’s habit checkmarks have been cleared.');
     };
+    const confirmSettleAccounts = () => {
+        setConfirmingClear(false);
+        handleSettleAccounts();
+    };
+    const hasCheckmarks = habitlist.some(habit => habit.list !== 0);
     const weektitle = datatime.map((v, i) => <WeekTitle key={`day-${i}`} data={v} />);
     return (
         <div className="container">
@@ -183,7 +189,12 @@ export default function HabitTrack() {
                 {habitlistelement}
             </div>}
             <div>
-                <button type="button" onClick={handleSettleAccounts}>Clear this week</button>
+                <button type="button" onClick={() => setConfirmingClear(true)} disabled={!hasCheckmarks}>Clear this week</button>
+                {confirmingClear && <div role="group" aria-label="Confirm clearing this week">
+                    <p>Are you sure you want to clear all habit checkmarks for this week?</p>
+                    <button type="button" onClick={() => setConfirmingClear(false)}>Cancel</button>
+                    <button type="button" onClick={confirmSettleAccounts}>Confirm clear</button>
+                </div>}
             </div>
         </div>
     );
