@@ -17,7 +17,7 @@
 ## 目錄與入口
 
 - `index.html`：Vite 的 HTML 入口，載入 `src/index.jsx`。
-- `src/index.jsx`：取得 `#root`、建立 React root，套用 `React.StrictMode` 與 `HashRouter`，渲染 `App`；呼叫 `reportWebVitals()`，目前未傳入回呼，因此未送出量測資料。
+- `src/index.jsx`：取得 `#root`、建立 React root，套用 `React.StrictMode` 與 `HashRouter`，渲染 `App`。
 - `src/App.jsx`：組合 AuthProvider、導覽、頁首與路由。
 - `src/pages/`：功能頁面。
 - `src/components/`：共用元件，包括登入 Context provider、導覽、頁首和天氣元件。
