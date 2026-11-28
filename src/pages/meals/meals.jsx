@@ -2,6 +2,13 @@ import React from "react";
 import { useStorage, useAuth } from "hooks/customhooks";
 import { createWeekend } from "utils/common";
 const holiday = [0, 6];
+function getWeekId(date = new Date()) {
+    const weekStart = new Date(date.getFullYear(), date.getMonth(), date.getDate() - date.getDay());
+    const year = weekStart.getFullYear();
+    const month = String(weekStart.getMonth() + 1).padStart(2, '0');
+    const day = String(weekStart.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+}
 function WeekTitle(props) {
     const [title, day] = props.data;
     return <div className="habit-item-section">
@@ -82,6 +89,8 @@ function MealInfo(props) {
         budget: 200,
         balance: 0
     });
+    const weekId = getWeekId();
+    const isSettled = config.lastSettledWeek === weekId;
     const remain = props.data.reduce((a, c) => {
         if(c.status) return a;
         return a + config.budget - c.expendDetail.reduce((add, cur) => add + cur, 0);
@@ -98,6 +107,7 @@ function MealInfo(props) {
         });
     };
     const handleSettleAccounts = () => {
+        if (isSettled) return;
         props.handleMeals(Array.from({ length: 7 }, (_, i) => {
             return {
                 status: holiday.includes(i),
@@ -107,7 +117,8 @@ function MealInfo(props) {
         setConfig(preState => {
             return {
                 ...preState,
-                balance: newWeekBalance
+                balance: newWeekBalance,
+                lastSettledWeek: weekId
             };
         });
 
@@ -121,7 +132,8 @@ function MealInfo(props) {
         <div className="meal-settlement">
             <div><span className="meal-field-label">Projected balance after settlement</span><strong>NT$ {newWeekBalance}</strong></div>
             <p>Unused daily budget is added to the current balance; the week’s expense rows will then be cleared.</p>
-            <button type="button" onClick={handleSettleAccounts}>Settle week</button>
+            <button type="button" onClick={handleSettleAccounts} disabled={isSettled}>Settle week</button>
+            {isSettled && <p className="status-message" role="status" aria-live="polite">This week has already been settled.</p>}
         </div>
     </section>;
 }
