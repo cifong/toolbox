@@ -6,7 +6,7 @@ const emptyDriveSettings = { apiKey: "", folderId: "" };
 
 export default function Settings() {
     const { token } = useAuth();
-    const [driveSettings, setDriveSettings] = useStorage(`drivePlayerSettings-${token}`, emptyDriveSettings);
+    const [driveSettings, setDriveSettings, storageError] = useStorage(`drivePlayerSettings-${token}`, emptyDriveSettings);
     const [apiKey, setApiKey] = React.useState(driveSettings.apiKey || "");
     const [folderId, setFolderId] = React.useState(driveSettings.folderId || "");
     const [message, setMessage] = React.useState("");
@@ -57,6 +57,7 @@ export default function Settings() {
                     <button type="submit">儲存 Drive 設定</button>
                 </form>
                 {message && <p className="settings-message" role="status">{message}</p>}
+                {storageError && <p role="alert">Drive 設定未能保存或讀取，請檢查瀏覽器儲存空間。</p>}
                 <p className="drive-player-note">
                     API Key 仍會保存在此瀏覽器，請限制可使用的網站與 API。播放器目前要求資料夾與媒體檔案可透過連結讀取。
                 </p>

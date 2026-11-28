@@ -12,7 +12,7 @@ const fakeAuth = (username) =>
         setTimeout(() => resolve(username), 250);
     });
 const AuthProvider = ({ children }) => {
-    const [token, setToken] = useStorage('logininguser', null);
+    const [token, setToken, storageError] = useStorage('logininguser', null);
     const navigate = useNavigate();
     const location = useLocation();
     const handleLogin = async (username) => {
@@ -28,12 +28,14 @@ const AuthProvider = ({ children }) => {
 
     const value = {
         token,
+        storageError,
         onLogin: handleLogin,
         onLogout: handleLogout,
     };
 
     return (
         <AuthContext.Provider value={value}>
+            {storageError && <p role="alert">登入狀態未能保存。請檢查瀏覽器儲存空間。</p>}
             {children}
         </AuthContext.Provider>
     );

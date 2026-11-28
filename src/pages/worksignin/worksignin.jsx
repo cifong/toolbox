@@ -40,7 +40,7 @@ function WorkTimeInfo(props) {
 }
 export default function Worksignin() {
     const { token } = useAuth();
-    const [workTime, setWorkTime] = useStorage(`workTime${token}`, {
+    const [workTime, setWorkTime, storageError] = useStorage(`workTime${token}`, {
         workingHours: 8,
         workingMinutes: 0,
         lunchBreakHours: 1,
@@ -103,6 +103,7 @@ export default function Worksignin() {
                 <button type="button" onClick={confirmReclock}>Confirm re-clock</button>
             </div>}
             <p className="status-message" role="status" aria-live="polite">{status}</p>
+            {storageError && <p role="alert">Work time data was not saved. Check browser storage.</p>}
 
             <section className="work-settings" aria-label="Work duration settings">
                 <h2 className="section-title">Time settings</h2>

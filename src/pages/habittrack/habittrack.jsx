@@ -108,7 +108,7 @@ function HabitItmeContent(props) {
 }
 export default function HabitTrack() {
     const { token } = useAuth();
-    const [habitlist, setHabitList] = useStorage(`habitlist${token}`, []);
+    const [habitlist, setHabitList, storageError] = useStorage(`habitlist${token}`, []);
     const [status, setStatus] = React.useState('');
     const [confirmingClear, setConfirmingClear] = React.useState(false);
     const addHabitListItem = (name) => {
@@ -182,6 +182,7 @@ export default function HabitTrack() {
                 </form>
             </div>
             <p className="status-message" role="status" aria-live="polite">{status}</p>
+            {storageError && <p role="alert">習慣資料未能保存，請檢查瀏覽器儲存空間。</p>}
             {habitlist.length === 0 && <div className="empty-state"><h2>No habits yet</h2><p>Add a habit above, then check off each day as you complete it.</p></div>}
             {habitlist.length > 0 && <div className="habit-wrapper">
                 <div className="habit-item-section habit-corner">Habit</div>

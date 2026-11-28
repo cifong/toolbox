@@ -17,7 +17,7 @@ function isVideoFile(file) {
 
 export default function Player() {
     const { token } = useAuth();
-    const [settings] = useStorage(`drivePlayerSettings-${token}`, emptySettings);
+    const [settings, , storageError] = useStorage(`drivePlayerSettings-${token}`, emptySettings);
     const [mediaFiles, setMediaFiles] = React.useState([]);
     const [currentIndex, setCurrentIndex] = React.useState(-1);
     const [mediaType, setMediaType] = React.useState("");
@@ -200,6 +200,7 @@ export default function Player() {
         <section className="container drive-player">
             <h1 className="page-title">隨身雲端播放器</h1>
             <p className="page-description">載入 Google Drive 資料夾中的 MP3 與 MP4 檔案。</p>
+            {storageError && <p role="alert">Drive 設定未能讀取，請檢查瀏覽器儲存空間。</p>}
 
             {(!settings.apiKey || !settings.folderId) && !isLoading && (
                 <div className="empty-state">
