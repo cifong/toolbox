@@ -20,7 +20,7 @@ function renderWorksignin() {
 
 test('records clock-in and persists the timestamp', async () => {
   const clockInTime = new Date('2026-06-01T09:00:00.000Z');
-  vi.useFakeTimers();
+  vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(clockInTime);
   renderWorksignin();
 
@@ -55,7 +55,7 @@ test('replaces an existing clock-in only after confirmation', async () => {
     dayOffHours: 0, dayOffMinutes: 0, punchInTime: 123456789
   }));
   const clockInTime = new Date('2026-06-01T09:00:00.000Z');
-  vi.useFakeTimers();
+  vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(clockInTime);
   renderWorksignin();
 
