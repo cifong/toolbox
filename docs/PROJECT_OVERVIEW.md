@@ -47,8 +47,6 @@
 | `/player` | Cloud Player | ProtectedRoute |
 | 其他 | 404 訊息 | 公開 fallback |
 
-`src/pages/todolist/todolist.js` 有 TodoList 元件，但目前沒有掛載至路由或導覽。
-
 ## 登入與資料流
 
 1. `AuthProvider` 使用 `useStorage('logininguser', null)` 讀寫登入名稱。
@@ -70,7 +68,6 @@
 - **Login**：帳號與密碼欄位為必填；密碼不符時顯示錯誤訊息。
 - **Settings**：管理 Google Drive 播放器的 API Key 與資料夾 ID；透過 `useStorage` 依登入名稱保存於目前瀏覽器的 `localStorage`，沿用 `drivePlayerSettings-${token}` 儲存鍵。API Key 欄位以密碼欄位遮蔽顯示，但資料仍以未加密形式存於瀏覽器。頁面提供前往 Cloud Player 的連結。
 - **Cloud Player**：從上述設定讀取 Google Drive API Key 與資料夾 ID，載入資料夾內的 MP3、MP4 檔案播放。尚未設定時提供前往 Settings 的入口；讀取資料夾失敗時提供編輯設定入口；成功載入播放清單後不顯示播放器內的編輯入口。此 API Key 模式需資料夾與媒體檔案可公開讀取；私人 Drive 存取需另行整合 Google OAuth。尚未實作 Google 試算表設定同步。
-- **TodoList**：元件檔案存在但尚未路由整合。
 
 `src/data/weather.js` 對 `https://api.open-meteo.com/v1/forecast` 發出 `fetch`，傳送緯度、經度、每日欄位、時間格式、預報天數及時區，並將回傳值轉換成元件使用的欄位。程式碼沒有配置 API key 或環境變數。API 可用性及實際回應未於本次檢查驗證。
 
