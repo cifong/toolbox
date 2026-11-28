@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, vi } from 'vitest';
 import { AuthContext } from 'context/authContext';
@@ -81,4 +81,30 @@ test('rejects a work duration that does not exceed time off', async () => {
 
   expect(screen.getByRole('status')).toHaveTextContent(/Check the time settings/);
   expect(JSON.parse(localStorage.getItem('workTimetest-user')).punchInTime).toBeNull();
+});
+
+test('rejects blank fields without converting them to zero', async () => {
+  renderWorksignin();
+  fireEvent.change(screen.getByLabelText('Hours', { selector: '#workingHours' }), { target: { value: '' } });
+
+  expect(screen.getByLabelText('Hours', { selector: '#workingHours' })).toHaveValue(null);
+  await userEvent.click(screen.getByRole('button', { name: 'Clock in now' }));
+
+  expect(screen.getByRole('status')).toHaveTextContent(/Check the time settings/);
+  expect(JSON.parse(localStorage.getItem('workTimetest-user')).punchInTime).toBeNull();
+});
+
+test('refreshes the displayed clock at one-minute intervals', () => {
+  vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+  const start = new Date('2026-06-01T09:00:00.000Z');
+  vi.setSystemTime(start);
+  const { unmount } = renderWorksignin();
+  fireEvent.click(screen.getByRole('button', { name: 'Clock in now' }));
+  const summary = screen.getByRole('region', { name: 'Clock-in summary' });
+  expect(summary.textContent.replace(/\s+/g, ' ')).toContain(start.toLocaleString().replace(/\s+/g, ' '));
+
+  act(() => vi.advanceTimersByTime(60_000));
+  expect(summary.textContent.replace(/\s+/g, ' ')).toContain(new Date(start.getTime() + 60_000).toLocaleString().replace(/\s+/g, ' '));
+  unmount();
+  expect(vi.getTimerCount()).toBe(0);
 });

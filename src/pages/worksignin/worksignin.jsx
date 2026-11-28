@@ -26,7 +26,7 @@ function WorkTimeInfo(props) {
         return punchoutTime;
     };
     const punchoutTime = getPunchOutTime();
-    const curtime = new Date();
+    const curtime = new Date(props.now);
     const isTime = curtime >= punchoutTime;
     return <>
         <section className="work-result" aria-label="Clock-in summary">
@@ -51,6 +51,12 @@ export default function Worksignin() {
     });
     const [status, setStatus] = React.useState('');
     const [confirmingReclock, setConfirmingReclock] = React.useState(false);
+    const [now, setNow] = React.useState(() => Date.now());
+
+    React.useEffect(() => {
+        const intervalId = window.setInterval(() => setNow(Date.now()), 60_000);
+        return () => window.clearInterval(intervalId);
+    }, []);
     const handleSign = () => {
         if (workTime.punchInTime) {
             setConfirmingReclock(true);
@@ -66,7 +72,9 @@ export default function Worksignin() {
             ['dayOffHours', 8], ['dayOffMinutes', 59]
         ];
         const invalid = fields.some(([name, max]) => workTime[name] === '' || !Number.isInteger(Number(workTime[name])) || Number(workTime[name]) < 0 || Number(workTime[name]) > max);
-        if (invalid || (workTime.workingHours * 60 + workTime.workingMinutes <= workTime.dayOffHours * 60 + workTime.dayOffMinutes)) {
+        const workingMinutes = Number(workTime.workingHours) * 60 + Number(workTime.workingMinutes);
+        const dayOffMinutes = Number(workTime.dayOffHours) * 60 + Number(workTime.dayOffMinutes);
+        if (invalid || workingMinutes <= dayOffMinutes) {
             setStatus('Check the time settings. Enter whole numbers within the shown limits, and make work duration longer than time off.');
             return;
         }
@@ -83,7 +91,7 @@ export default function Worksignin() {
         recordClockIn();
     };
     const handleConfig = (e) => {
-        const value = +e.target.value;
+        const value = e.target.value === '' ? '' : Number(e.target.value);
         const name = e.target.name;
         setWorkTime(preState => {
             return {
@@ -121,7 +129,7 @@ export default function Worksignin() {
                     </fieldset>
                 ))}
             </section>
-            <WorkTimeInfo data={workTime} />
+            <WorkTimeInfo data={workTime} now={now} />
         </div>
     );
 };
