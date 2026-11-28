@@ -1,20 +1,42 @@
 import React from "react";
 import { AuthContext } from "context/authContext";
-const useAuth = () => {
-    return React.useContext(AuthContext);
-};
+
+const useAuth = () => React.useContext(AuthContext);
+
 const useStorage = (storageKey, initialValue) => {
-    const [value, setValue] = React.useState(
-        () => JSON.parse(localStorage.getItem(storageKey)) || initialValue
-    );
+    const initialRead = React.useRef(null);
+    if (initialRead.current === null) {
+        try {
+            const storedValue = localStorage.getItem(storageKey);
+            initialRead.current = storedValue === null
+                ? { value: initialValue, error: null, shouldPersist: true }
+                : { value: JSON.parse(storedValue), error: null, shouldPersist: true };
+        } catch (error) {
+            initialRead.current = { value: initialValue, error, shouldPersist: false };
+        }
+    }
+
+    const [value, setValue] = React.useState(initialRead.current.value);
+    const [error, setError] = React.useState(initialRead.current.error);
+    const shouldPersist = React.useRef(initialRead.current.shouldPersist);
+
+    const updateValue = React.useCallback((nextValue) => {
+        shouldPersist.current = true;
+        setValue(nextValue);
+    }, []);
 
     React.useEffect(() => {
-        if(value === null) {
-            localStorage.removeItem(storageKey);
-            return;
+        if (!shouldPersist.current) return;
+        try {
+            if (value === null) localStorage.removeItem(storageKey);
+            else localStorage.setItem(storageKey, JSON.stringify(value));
+            setError(null);
+        } catch (storageError) {
+            setError(storageError);
         }
-        localStorage.setItem(storageKey, JSON.stringify(value));
     }, [value, storageKey]);
-    return [value, setValue];
-}
+
+    return [value, updateValue, error];
+};
+
 export { useAuth, useStorage };
