@@ -26,7 +26,7 @@ npm start
 | `npm run preview` | 本機預覽正式建置 |
 | `npm run deploy` | 先執行 `predeploy` 建置，再使用 `gh-pages -d build` 發布 |
 
-目前只有 `src/App.test.jsx` 一個測試檔。測試以 `MemoryRouter` 包住 `App`，並確認登入頁的 `Welcome` 標題可見。
+測試使用 Vitest、jsdom 與 React Testing Library，涵蓋登入與路由、導覽、`useStorage`、習慣追蹤、Ledger、打卡、Settings 與 Cloud Player，以及天氣資料請求。測試檔與案例以目前原始碼及 `npm test` 的實際輸出為準。
 
 ## 部署
 

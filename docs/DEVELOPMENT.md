@@ -35,7 +35,7 @@ Vite 正式建置使用 Vite 的預設瀏覽器目標；`package.json` 中原有
 
 ## 測試現況
 
-測試使用 Vitest 與 jsdom，`src/setupTests.js` 載入 `@testing-library/jest-dom`。目前只有 `src/App.test.jsx` 一個範例測試，執行結果需以實際輸出判斷；不要把它描述為完整測試覆蓋。
+測試使用 Vitest、jsdom 與 React Testing Library，`src/setupTests.js` 載入 `@testing-library/jest-dom`。目前測試涵蓋登入與路由、導覽、`useStorage`、習慣追蹤、Ledger、打卡、Settings 與 Cloud Player，以及天氣資料請求。這些測試不代表完整覆蓋；範圍及結果需以目前測試檔與實際執行輸出判斷。
 
 `npm run build` 可用於檢查正式版編譯；是否成功需實際執行後確認。
 
