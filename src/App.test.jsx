@@ -34,6 +34,15 @@ test('redirects a visitor from a protected page to login', () => {
   expect(screen.getByRole('heading', { name: /welcome/i })).toBeInTheDocument();
 });
 
+test('protects the ledger route', () => {
+  render(
+    <MemoryRouter initialEntries={['/ledger']}>
+      <App />
+    </MemoryRouter>
+  );
+  expect(screen.getByRole('heading', { name: /welcome/i })).toBeInTheDocument();
+});
+
 test('shows an error for an incorrect password', async () => {
   render(
     <MemoryRouter initialEntries={['/login']}>

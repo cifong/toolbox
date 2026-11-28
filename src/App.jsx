@@ -8,7 +8,7 @@ import Header from "components/header";
 import Login from 'pages/login/login';
 import Dashboard from 'pages/dashboard/dashboard';
 import HabitTrack from "pages/habittrack/habittrack";
-import Meals from "pages/meals/meals";
+import Ledger from "pages/ledger/ledger";
 import Worksignin from "pages/worksignin/worksignin";
 import WorkoutTimerIndex from "pages/workouttimer/index";
 import WorkoutTimer from "pages/workouttimer/timer";
@@ -29,7 +29,7 @@ function App() {
             <Route element={<ProtectedRoute />}>
               <Route path="dashboard" element={<Dashboard />} />
               <Route path="habittrack" element={<HabitTrack />} />
-              <Route path="meals" element={<Meals />} />
+              <Route path="ledger" element={<Ledger />} />
               <Route path="worksignin" element={<Worksignin />} />
               <Route path="workouttimer" element={<WorkoutTimerIndex />} />
               <Route path="workouttimer/:tid" element={<WorkoutTimer />} />

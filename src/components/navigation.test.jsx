@@ -11,7 +11,7 @@ vi.mock('hooks/customhooks', () => ({
 const pageLinks = [
   ['Dashboard', '/dashboard'],
   ['Habit Track', '/habittrack'],
-  ['Meals', '/meals'],
+  ['Ledger', '/ledger'],
   ['Work Sign In', '/worksignin'],
   ['Workout Timer', '/workouttimer'],
   ['Cloud Player', '/player'],
@@ -67,9 +67,9 @@ describe('Navigation', () => {
     const menu = document.getElementById('primary-navigation');
 
     await userEvent.click(toggle);
-    await userEvent.click(screen.getByRole('link', { name: 'Meals' }));
+    await userEvent.click(screen.getByRole('link', { name: 'Ledger' }));
 
-    expect(screen.getByRole('heading', { name: 'Meals page' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Ledger page' })).toBeInTheDocument();
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
     expect(menu).not.toHaveClass('is-open');
   });

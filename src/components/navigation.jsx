@@ -5,7 +5,7 @@ import { useAuth } from "hooks/customhooks";
 const navigationItems = [
     { to: "/dashboard", label: "Dashboard" },
     { to: "/habittrack", label: "Habit Track" },
-    { to: "/meals", label: "Meals" },
+    { to: "/ledger", label: "Ledger" },
     { to: "/worksignin", label: "Work Sign In" },
     { to: "/workouttimer", label: "Workout Timer" },
     { to: "/player", label: "Cloud Player" },

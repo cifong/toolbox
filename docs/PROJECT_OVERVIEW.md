@@ -39,7 +39,7 @@
 | `/login` | Login | 公開 |
 | `/dashboard` | Dashboard | ProtectedRoute |
 | `/habittrack` | HabitTrack | ProtectedRoute |
-| `/meals` | Meals | ProtectedRoute |
+| `/ledger` | Ledger | ProtectedRoute |
 | `/worksignin` | Worksignin | ProtectedRoute |
 | `/workouttimer` | WorkoutTimerIndex | ProtectedRoute |
 | `/workouttimer/:tid` | WorkoutTimer | ProtectedRoute |
@@ -64,7 +64,7 @@
 - **Dashboard**：計算年、月、週、日進度；包含 Weather 元件。
 - **Weather**：依程式碼內的 Xihu 與 Nantun 經緯度載入目前及未來三日天氣；載入期間顯示提示，請求失敗或沒有預報資料時顯示說明與重試按鈕。
 - **HabitTrack**：習慣名稱與七日勾選狀態保存於 localStorage。清單為空時提示新增方式；新增、勾選及清除本週勾選後，會以即時狀態訊息回報結果。習慣勾選框及編輯、刪除控制有可辨識名稱。
-- **Meals**：每日狀態、支出明細、預算及餘額保存於 localStorage。尚無支出時顯示新增指引；支出金額須大於零，新增成功或輸入無效時會顯示狀態訊息。
+- **Ledger**：收入與支出逐筆保存於依登入名稱區分的 `localStorage`。每筆包含唯一 ID、日期、類型、金額、分類、備註及新台幣幣別；提供內建與自訂分類、篩選、收支摘要、刪除及每批 50 筆的清單載入。修正輸入錯誤時需刪除舊交易後重新新增。匯出日期預設為今天，會匯出本機最早交易日至選定日期的資料；資料列不重複帶標題，並可另外複製試算表標題列。使用者確認已貼上匯出資料後才移除該批交易。舊 `meallist${token}` 和 `mealsConfig${token}` 資料維持原樣、不遷移；Ledger 提供具二次確認的臨時清除動作。頁面估算來源的 `localStorage` 用量並在接近約 5 MiB 的 70% 時提醒，實際限制由瀏覽器決定；儲存錯誤會顯示提示。
 - **Worksignin**：上班時間設定與打卡時間保存於 localStorage，並計算預估下班時間。打卡前會檢查時數範圍及工作時間是否大於請假時間；打卡結果或設定錯誤會顯示狀態訊息。
 - **WorkoutTimer**：清單及計時流程使用 `src/data/workouttimer.js` 的靜態資料；`:tid` 對應資料 id。可開始、暫停及重新開始計時，並以狀態訊息回報開始、暫停或完成；找不到計時資料或步驟時顯示返回清單的提示。
 - **Login**：帳號與密碼欄位為必填；密碼不符時顯示錯誤訊息。
@@ -77,6 +77,6 @@
 ## 品質與部署設定
 
 - 沒有獨立 lint script 或 Prettier 設定檔。
-- 測試由 `npm test` 執行；目前 8 個測試檔、20 個案例，涵蓋登入/路由、`useStorage`、習慣追蹤、餐費、打卡、天氣資料，以及 Settings 與 Cloud Player 設定流程。
+- 測試由 `npm test` 執行；目前 9 個測試檔、36 個案例，涵蓋登入/路由、`useStorage`、習慣追蹤、Ledger、打卡、天氣資料，以及 Settings 與 Cloud Player 設定流程。
 - `.github/workflows/ci.yml` 在針對 `main` 的 Pull Request 與推送時執行 `npm ci`、`npm test` 和 `npm run build`，不會自動部署。遠端工作流程尚未經 GitHub 實際執行確認。
 - GitHub Pages 設定位於 `package.json` 與 `vite.config.mjs`：`homepage` 指向 `https://cifong.github.io/toolbox`，Vite `base` 為 `/toolbox/`，建置輸出至 `build/`；手動 `deploy` script 使用 `gh-pages -d build`。`HashRouter` 支援以 hash 表示前端路徑。
