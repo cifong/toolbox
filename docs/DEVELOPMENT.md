@@ -2,7 +2,7 @@
 
 ## 環境與安裝
 
-目前執行環境為 Node.js 26.13.0、npm 11.20.0。專案沒有 `.nvmrc`、`.node-version` 或 `engines` 欄位，因此其他支援版本範圍尚未確認。React 與建置工具的實際版本請以 `package-lock.json` 為準。
+GitHub Actions 使用 Node.js 24。本次本機檢查使用 Node.js 24.22.0、npm 11.19.1。專案沒有 `.nvmrc`、`.node-version` 或 `engines` 欄位，因此其他支援版本範圍尚未確認。React 與建置工具的實際版本請以 `package-lock.json` 為準。
 
 ```bash
 npm ci
@@ -19,11 +19,10 @@ npm start
 | `npm test` | 執行 Vitest 測試 |
 | `npm run build` | 產生正式建置於 `build/` |
 | `npm run preview` | 本機預覽正式建置 |
-| `npm run deploy` | 執行 `predeploy` 後發布 `build/` 至 gh-pages；會改變遠端發布內容 |
 
 沒有 `lint` 或 `format` npm script。
 
-Vite 正式建置使用 Vite 的預設瀏覽器目標；`package.json` 中原有的 `browserslist` 設定不會自動套用於 Vite。若需要支援比 Vite 預設範圍更舊的瀏覽器，需另行設定相容性方案；本次未驗證舊版瀏覽器支援。
+Vite 正式建置使用 Vite 的預設瀏覽器目標。若需要支援比 Vite 預設範圍更舊的瀏覽器，需另行設定相容性方案；本次未驗證舊版瀏覽器支援。
 
 ## 建議開發流程
 
@@ -35,7 +34,7 @@ Vite 正式建置使用 Vite 的預設瀏覽器目標；`package.json` 中原有
 
 ## 測試現況
 
-測試使用 Vitest、jsdom 與 React Testing Library，`src/setupTests.js` 載入 `@testing-library/jest-dom`。目前測試涵蓋登入與路由、導覽、`useStorage`、習慣追蹤、Ledger、打卡、Settings 與 Cloud Player，以及天氣資料請求。這些測試不代表完整覆蓋；範圍及結果需以目前測試檔與實際執行輸出判斷。
+測試使用 Vitest、jsdom 與 React Testing Library，`src/setupTests.js` 載入 `@testing-library/jest-dom`。目前測試涵蓋登入與路由、導覽、`useStorage`、習慣追蹤、Ledger 與匯出、打卡、運動計時器、Settings 與 Cloud Player，以及天氣資料請求。這些測試不代表完整覆蓋，範圍及結果需以目前測試檔與實際執行輸出判斷。
 
 `npm run build` 可用於檢查正式版編譯；是否成功需實際執行後確認。
 

@@ -285,17 +285,6 @@ a {
   line-height: 1.25;
 }
 
-.time-process {
-  width: 100%;
-  min-height: 42px;
-  padding: 9px 12px;
-  color: #173e43;
-  background-color: #e6f1f1;
-  border: 1px solid #c6dddd;
-  border-radius: var(--radius-control);
-  line-height: 22px;
-}
-
 .habit-add-wraper form {
   display: flex;
   gap: 8px;
@@ -422,114 +411,6 @@ a {
   -webkit-box-orient: vertical;
 }
 
-.mealswrapper {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  min-width: 0;
-}
-
-.meal-day {
-  display: grid;
-  grid-template-columns: minmax(100px, 1fr) minmax(120px, 0.9fr) minmax(110px, 0.8fr) minmax(180px, 1.8fr);
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-width: 0;
-  padding: 13px 10px;
-  border-bottom: 1px solid #e5ecee;
-}
-
-.meal-field {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-  min-width: 0;
-  gap: 5px;
-}
-
-.meal-field-label {
-  color: var(--color-muted);
-  font-size: 0.8rem;
-  font-weight: 650;
-}
-
-.meal-date-field .habit-item-section {
-  justify-content: flex-start;
-  padding: 0;
-  text-align: left;
-}
-
-.meal-status-field {
-  flex-direction: row;
-  justify-content: flex-start;
-  align-items: center;
-  gap: 8px;
-}
-
-.meal-status-field .habit-checkbox {
-  width: 18px;
-  height: 18px;
-}
-
-.money-detail-button {
-  min-height: 36px;
-  margin: 0;
-  padding: 5px 10px;
-  color: var(--color-ink);
-  background: #f7fafb;
-  border: 1px solid var(--color-border);
-  font-weight: 500;
-}
-
-.money-detail-button:hover {
-  color: var(--color-ink);
-  background: #eef5f6;
-  border-color: #b8cdd1;
-}
-
-.meal-add-field form {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  width: 100%;
-}
-
-.meal-add-field input[type='number'] {
-  width: min(100%, 150px);
-  min-width: 0;
-}
-
-.meal-add-field input[type='submit'] {
-  min-height: 40px;
-}
-
-.meal-summary {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: center;
-  gap: 14px;
-  width: 100%;
-  padding-top: 8px;
-}
-
-.meal-summary label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  color: var(--color-muted);
-  font-weight: 600;
-}
-
-.meal-summary input {
-  width: min(100%, 140px);
-  min-width: 0;
-}
-
-.flex-col-center { display: flex; flex-direction: column; justify-content: center; align-items: center; }
-.flex-row-center { display: flex; justify-content: center; align-items: center; }
 .contentWrapper { display: flex; justify-content: center; align-items: center; width: 100%; min-width: 0; }
 
 .login-container {
@@ -626,14 +507,6 @@ a {
 .countdown-btn-wrapper a { text-decoration: none; }
 .countdown-btn-wrapper button { margin: 0; }
 
-.weatherWraooer {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  width: 100%;
-  min-width: 0;
-}
-
 .weatherItem {
   min-width: 0;
   padding: 16px;
@@ -681,11 +554,6 @@ a {
 @media (max-width: 640px) {
   .app-shell { padding-top: 12px; }
   .container { gap: 13px; padding: 18px 14px; }
-  .meal-day { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 13px 4px; }
-  .meal-date-field, .meal-add-field { grid-column: 1 / -1; }
-  .meal-summary { grid-template-columns: minmax(0, 1fr); }
-  .meal-summary label { justify-content: space-between; }
-  .weatherWraooer { grid-template-columns: minmax(0, 1fr); }
   .work-config-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; text-align: left; }
   .work-config-row .work-config-label { grid-column: 1 / -1; }
 }
@@ -819,22 +687,6 @@ a {
 .habit-btn { flex: 0 0 34px; width: 34px; height: 34px; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
-.meal-day-header { display: grid; grid-template-columns: minmax(100px, 1fr) minmax(120px, 0.9fr) minmax(110px, 0.8fr) minmax(180px, 1.8fr); gap: 12px; padding: 0 10px 8px; color: var(--color-muted); font-size: 0.78rem; font-weight: 700; }
-.meal-day { align-items: start; }
-.meal-status-field { min-height: 68px; flex-wrap: wrap; }
-.meal-status-text { color: var(--color-ink); font-weight: 600; }
-.meal-amount-input { display: flex; align-items: center; width: min(100%, 170px); gap: 7px; color: var(--color-muted); font-weight: 650; }
-.meal-amount-input input { width: 100%; }
-.meal-summary-section { display: flex; flex-direction: column; gap: 14px; padding-top: 18px; border-top: 1px solid var(--color-border); }
-.meal-summary { padding: 14px; background: #fbfdfd; border: 1px solid var(--color-border); border-radius: 11px; }
-.meal-summary label { flex-direction: column; align-items: flex-start; gap: 7px; }
-.meal-summary input { width: min(100%, 220px); }
-.meal-settlement { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 16px; padding: 16px; background: var(--color-primary-soft); border-radius: 11px; }
-.meal-settlement > div { display: flex; flex-direction: column; gap: 4px; }
-.meal-settlement strong { color: #174f55; font-size: 1.35rem; }
-.meal-settlement p { grid-column: 1; color: var(--color-muted); font-size: 0.88rem; }
-.meal-settlement button { grid-column: 2; grid-row: 1 / span 2; }
-
 .work-settings { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 620px; }
 .work-config-row { display: grid; grid-template-columns: minmax(82px, 1fr) minmax(74px, 100px) minmax(82px, 1fr) minmax(74px, 100px); align-items: center; gap: 8px 12px; width: 100%; margin: 0; padding: 12px; border: 1px solid var(--color-border); border-radius: 10px; }
 .work-config-row legend { padding: 0 6px; color: #23464d; font-weight: 700; }
@@ -910,11 +762,6 @@ a {
   .habit-wrapper { grid-template-columns: minmax(116px, 1.35fr) repeat(7, minmax(42px, 0.75fr)); font-size: 0.8rem; }
   .habit-add-wraper form { flex-wrap: wrap; }
   .habit-add-wraper input[type='submit'] { flex: 0 0 auto; }
-  .meal-day-header { display: none; }
-  .meal-day { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .meal-date-field, .meal-add-field { grid-column: 1 / -1; }
-  .meal-settlement { grid-template-columns: minmax(0, 1fr); }
-  .meal-settlement p, .meal-settlement button { grid-column: 1; grid-row: auto; }
   .work-config-row { grid-template-columns: minmax(60px, 0.8fr) minmax(70px, 1fr); gap: 8px 10px; text-align: left; }
   .work-config-row legend { grid-column: 1 / -1; }
   .drive-player { padding-bottom: 205px; }

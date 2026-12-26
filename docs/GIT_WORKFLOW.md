@@ -40,4 +40,4 @@ git commit -m "簡潔描述變更"
 - 優先以小範圍、可檢視的修正處理問題；回復前先確認檔案與差異來源。
 - 不執行 `git reset --hard`、`git clean`、強制推送或其他可能丟失資料的操作，除非使用者明確要求且目標已確認。
 - 不用 `git checkout -- <file>` 或 `git restore` 覆蓋尚未辨認的修改。
-- `npm run deploy` 會發布遠端 GitHub Pages，屬於外部可見變更；需有明確部署要求並先檢查 build 與 Git 差異。
+- 推送至 `main` 會觸發 GitHub Actions，檢查成功後自動發布至 GitHub Pages。推送前先確認差異與目標。
