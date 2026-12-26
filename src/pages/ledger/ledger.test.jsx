@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, vi } from 'vitest';
 import { AuthContext } from 'context/authContext';
@@ -100,6 +100,60 @@ test('exports a fixed batch and retains its wallet history after confirmation', 
     second, expect.objectContaining({ ...first, exportedAt: expect.any(String) })
   ]);
   expect(localStorage.getItem('ledgerPendingExport-test-user')).toBeNull();
+});
+
+test('does not copy a new batch when another tab already has a pending export', async () => {
+  const rows = [
+    { id: 'first', date: '2026-11-20', type: 'expense', amount: 10, category: 'Dining' },
+    { id: 'second', date: '2026-11-21', type: 'expense', amount: 20, category: 'Bills' }
+  ];
+  localStorage.setItem('ledgerTransactions-test-user', JSON.stringify(rows));
+  renderLedger();
+  const clipboardWrite = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
+  const otherBatch = JSON.stringify({ ids: ['first'], createdAt: '2026-11-23T12:00:00Z' });
+  // The storage event has not reached this tab yet.
+  localStorage.setItem('ledgerPendingExport-test-user', otherBatch);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Export through date' }));
+  const preview = screen.getByRole('textbox', { name: 'Spreadsheet export data' });
+  expect(preview.value).toContain('first');
+  expect(preview.value).not.toContain('second');
+  expect(localStorage.getItem('ledgerPendingExport-test-user')).toBe(otherBatch);
+  expect(clipboardWrite).not.toHaveBeenCalled();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Copy again' }));
+  await waitFor(() => expect(clipboardWrite).toHaveBeenCalledWith(preview.value));
+});
+
+test('checks for a changed pending export before copying it again', () => {
+  localStorage.setItem('ledgerTransactions-test-user', JSON.stringify([
+    { id: 'first', date: '2026-11-20', type: 'expense', amount: 10, category: 'Dining' },
+    { id: 'second', date: '2026-11-21', type: 'expense', amount: 20, category: 'Bills' }
+  ]));
+  localStorage.setItem('ledgerPendingExport-test-user', JSON.stringify({ ids: ['first'] }));
+  renderLedger();
+  const clipboardWrite = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
+  localStorage.setItem('ledgerPendingExport-test-user', JSON.stringify({ ids: ['second'] }));
+  fireEvent.click(screen.getByRole('button', { name: 'Copy again' }));
+  expect(clipboardWrite).not.toHaveBeenCalled();
+  expect(screen.getByRole('textbox', { name: 'Spreadsheet export data' }).value).toContain('second');
+});
+
+test('warns if the displayed batch changes while clipboard writing is in progress', async () => {
+  localStorage.setItem('ledgerTransactions-test-user', JSON.stringify([
+    { id: 'first', date: '2026-11-20', type: 'expense', amount: 10, category: 'Dining' },
+    { id: 'second', date: '2026-11-21', type: 'expense', amount: 20, category: 'Bills' }
+  ]));
+  let finishCopy;
+  vi.spyOn(navigator.clipboard, 'writeText').mockImplementation(() => new Promise(resolve => { finishCopy = resolve; }));
+  renderLedger();
+  fireEvent.click(screen.getByRole('button', { name: 'Export through date' }));
+  const replacement = JSON.stringify({ ids: ['second'] });
+  localStorage.setItem('ledgerPendingExport-test-user', replacement);
+  fireEvent(window, new StorageEvent('storage', { key: 'ledgerPendingExport-test-user', newValue: replacement }));
+  await act(async () => finishCopy());
+  expect(screen.getByRole('textbox', { name: 'Spreadsheet export data' }).value).toContain('second');
+  expect(screen.getByText('The pending export changed while copying. Check the displayed batch and clipboard before pasting.')).toBeInTheDocument();
 });
 
 test('copies spreadsheet column headers separately from transaction exports', async () => {

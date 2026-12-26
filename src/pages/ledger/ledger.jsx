@@ -95,7 +95,7 @@ function LedgerPage({ token }) {
     const [transactions, writeTransactions, transactionError] = useLedgerStorage(transactionKey, EMPTY_TRANSACTIONS, validTransactions);
     const [savedCategories, writeCategories, categoryError] = useLedgerStorage(categoryKey, EMPTY_CATEGORIES, validCategories);
     const [wallets, writeWallets, walletError] = useLedgerStorage(`ledgerWallets-${token}`, DEFAULT_WALLETS, validWallets);
-    const [pendingExport, writePending, pendingError] = useLedgerStorage(pendingKey, null, validPending);
+    const [pendingExport, writePending, pendingError, isPendingCurrent] = useLedgerStorage(pendingKey, null, validPending);
     const categories = React.useMemo(() => initialCategories(savedCategories), [savedCategories]);
     const walletMap = React.useMemo(() => new Map(wallets.map(wallet => [wallet.id, wallet])), [wallets]);
     const balances = React.useMemo(() => walletBalances(wallets, transactions), [wallets, transactions]);
@@ -128,6 +128,9 @@ function LedgerPage({ token }) {
     const [storageRevision, setStorageRevision] = React.useState(0);
     const activePending = pendingExport || temporaryPending;
     React.useEffect(() => {
+        if (pendingExport) setTemporaryPending(null);
+    }, [pendingExport]);
+    React.useEffect(() => {
         const refresh = () => setStorageRevision(value => value + 1);
         window.addEventListener("storage", refresh);
         return () => window.removeEventListener("storage", refresh);
@@ -136,7 +139,7 @@ function LedgerPage({ token }) {
     const storageError = transactionError || categoryError || walletError || pendingError || saveError;
 
     const saveTransactions = (next) => {
-        if (writeTransactions(next)) {
+        if (writeTransactions(next).ok) {
             setStorageError("");
             setMessage("");
             return true;
@@ -150,7 +153,7 @@ function LedgerPage({ token }) {
             expense: next.expense.filter(category => !BUILT_IN_CATEGORIES.expense.includes(category)),
             income: next.income.filter(category => !BUILT_IN_CATEGORIES.income.includes(category))
         };
-        if (writeCategories(custom)) {
+        if (writeCategories(custom).ok) {
             setStorageError("");
             return true;
         }
@@ -159,12 +162,13 @@ function LedgerPage({ token }) {
     };
 
     const savePendingExport = (next) => {
-        if (writePending(next)) {
+        const result = writePending(next);
+        if (result.ok) {
             setStorageError("");
-            return true;
+            return result;
         }
-        setStorageError("Could not save the export status. Review storage and retry.");
-        return false;
+        setStorageError(result.reason === "changed" ? "" : "Could not save the export status. Review storage and retry.");
+        return result;
     };
 
     const updateForm = (name, value) => {
@@ -233,7 +237,7 @@ function LedgerPage({ token }) {
         }
         const wallet = { id: walletForm.id || newId(), name, kind: walletForm.kind, openingBalance: cents / 100 };
         const next = walletForm.id ? wallets.map(item => item.id === wallet.id ? wallet : item) : [...wallets, wallet];
-        if (!writeWallets(next)) {
+        if (!writeWallets(next).ok) {
             setStorageError("Could not save the wallet. Review storage and retry.");
             return;
         }
@@ -320,14 +324,33 @@ function LedgerPage({ token }) {
             return;
         }
         const nextPending = { ids: batch.map(item => item.id), createdAt: new Date().toISOString() };
-        if (!savePendingExport(nextPending)) {
-            setTemporaryPending(nextPending);
-            setStorageError("Export status could not be saved. Keep this page open while copying the rows.");
+        const saved = savePendingExport(nextPending);
+        if (!saved.ok) {
+            setTemporaryPending(null);
+            if (saved.reason === "write-failed" && isPendingCurrent(null)) {
+                setTemporaryPending(nextPending);
+                setStorageError("Export status could not be saved. Keep this page open and copy the rows below manually.");
+            } else {
+                setMessage("The pending export changed or could not be verified. Review the displayed batch before retrying.");
+            }
+            return;
+        }
+        if (!isPendingCurrent(nextPending)) {
+            setMessage("The pending export changed. Review the displayed batch before copying.");
+            return;
         }
         try {
             await navigator.clipboard.writeText(exportText(batch, walletMap));
+            if (!isPendingCurrent(nextPending)) {
+                setMessage("The pending export changed while copying. Check the displayed batch and clipboard before pasting.");
+                return;
+            }
             setMessage(`Copied ${batch.length} transactions. Paste them into Google Sheets, then mark them as exported.`);
         } catch {
+            if (!isPendingCurrent(nextPending)) {
+                setMessage("The pending export changed. Review the displayed batch before copying.");
+                return;
+            }
             setMessage("Export text is ready. If it was not copied automatically, select the text below, copy it, and paste it into Google Sheets.");
             requestAnimationFrame(() => exportTextArea.current?.focus());
         }
@@ -346,6 +369,11 @@ function LedgerPage({ token }) {
 
     const confirmExport = () => {
         if (!activePending) return;
+        if (!isPendingCurrent(pendingExport)) {
+            setTemporaryPending(null);
+            setMessage("The pending export changed. Review the displayed batch before confirming.");
+            return;
+        }
         const idSet = new Set(activePending.ids);
         const exportedAt = new Date().toISOString();
         const next = transactions.map(item => idSet.has(item.id) ? { ...item, exportedAt } : item);
@@ -353,7 +381,7 @@ function LedgerPage({ token }) {
         if (temporaryPending && !pendingExport) {
             setTemporaryPending(null);
             setMessage(`Marked ${idSet.size} transactions as exported. Wallet history is retained.`);
-        } else if (savePendingExport(null)) {
+        } else if (savePendingExport(null).ok) {
             setTemporaryPending(null);
             setMessage(`Marked ${idSet.size} transactions as exported. Wallet history is retained.`);
         }
@@ -364,7 +392,7 @@ function LedgerPage({ token }) {
             setTemporaryPending(null);
             setStorageError("");
             setMessage("Export cancelled. Transactions remain on this device.");
-        } else if (savePendingExport(null)) {
+        } else if (savePendingExport(null).ok) {
             setTemporaryPending(null);
             setMessage("Export cancelled. Transactions remain on this device.");
         }
@@ -390,6 +418,31 @@ function LedgerPage({ token }) {
         ? activePending.ids.map(id => transactionMap.get(id)).filter(Boolean)
         : [];
     const pendingText = activePending ? exportText(pendingTransactions, walletMap) : "";
+
+    const copyPending = async () => {
+        if (!isPendingCurrent(pendingExport)) {
+            setTemporaryPending(null);
+            setMessage("The pending export changed. Review the displayed batch before copying.");
+            return;
+        }
+        try {
+            await navigator.clipboard.writeText(pendingText);
+            if (!isPendingCurrent(pendingExport)) {
+                setMessage("The pending export changed while copying. Check the displayed batch and clipboard before pasting.");
+                return;
+            }
+            setMessage("Copied the pending export again.");
+        } catch {
+            if (!isPendingCurrent(pendingExport)) {
+                setTemporaryPending(null);
+                setMessage("The pending export changed. Review the displayed batch before copying.");
+                return;
+            }
+            exportTextArea.current?.focus();
+            exportTextArea.current?.select();
+            setMessage("Copy the selected text, then paste it into Google Sheets.");
+        }
+    };
 
     return (
         <div className="container ledger-page">
@@ -483,7 +536,7 @@ function LedgerPage({ token }) {
                         <p role="status">{activePending.ids.length} transactions are waiting for paste confirmation. This batch is locked from edits and deletion.</p>
                         <textarea ref={exportTextArea} aria-label="Spreadsheet export data" readOnly value={pendingText} rows={Math.min(8, Math.max(3, activePending.ids.length + 1))} onFocus={event => event.target.select()} />
                         <div className="ledger-actions">
-                            <button type="button" onClick={async () => { try { await navigator.clipboard.writeText(pendingText); setMessage("Copied the pending export again."); } catch { exportTextArea.current?.focus(); exportTextArea.current?.select(); setMessage("Copy the selected text, then paste it into Google Sheets."); } }}>Copy again</button>
+                            <button type="button" onClick={copyPending}>Copy again</button>
                             <button type="button" onClick={confirmExport}>Pasted successfully — mark as exported</button>
                             <button type="button" className="ledger-secondary-button" onClick={cancelExport}>Cancel export and keep transactions</button>
                         </div>

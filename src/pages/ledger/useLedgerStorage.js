@@ -29,23 +29,45 @@ export default function useLedgerStorage(key, fallback, validate) {
         return () => window.removeEventListener("storage", onStorage);
     }, [key, fallback, validate, publish]);
 
+    const isCurrent = expected => {
+        try {
+            if (current.current.error) return false;
+            if (localStorage.getItem(key) === current.current.raw) {
+                return expected === undefined || JSON.stringify(current.current.value) === JSON.stringify(expected);
+            }
+            publish(readSnapshot(key, fallback, validate));
+        } catch {
+            // The current value could not be verified.
+        }
+        return false;
+    };
+
     const save = next => {
         try {
             const previous = current.current;
-            if (previous.error) return false;
+            if (previous.error) return { ok: false, reason: "unavailable" };
             if (localStorage.getItem(key) !== previous.raw) {
                 publish(readSnapshot(key, fallback, validate));
-                return false;
+                return { ok: false, reason: "changed" };
             }
-            if (!validate(next)) return false;
+            if (!validate(next)) return { ok: false, reason: "invalid" };
             const raw = next === null ? null : JSON.stringify(next);
-            if (raw === null) localStorage.removeItem(key);
-            else localStorage.setItem(key, raw);
+            try {
+                if (raw === null) localStorage.removeItem(key);
+                else localStorage.setItem(key, raw);
+            } catch {
+                // A failed write can coincide with another tab changing the value.
+                if (localStorage.getItem(key) !== previous.raw) {
+                    publish(readSnapshot(key, fallback, validate));
+                    return { ok: false, reason: "changed" };
+                }
+                return { ok: false, reason: "write-failed" };
+            }
             publish({ raw, value: next, error: "" });
-            return true;
+            return { ok: true };
         } catch {
-            return false;
+            return { ok: false, reason: "unavailable" };
         }
     };
-    return [snapshot.value, save, snapshot.error];
+    return [snapshot.value, save, snapshot.error, isCurrent];
 }
