@@ -694,6 +694,10 @@ a {
 .ledger-page .page-description { color: var(--color-muted); }
 .ledger-alert { padding: 11px 13px; color: #7d3923; background: #fff4e9; border: 1px solid #efd1b2; border-radius: 9px; }
 .ledger-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.ledger-summary > .ledger-help { grid-column: 1 / -1; }
+.ledger-wallets { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 10px; }
+.ledger-wallet { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--color-border); border-radius: 10px; background: #f8fbfb; }
+.ledger-wallet > span { font-size: 1.1rem; color: #174f55; }
 .ledger-summary > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 14px; background: #f8fbfb; border: 1px solid var(--color-border); border-radius: 10px; }
 .ledger-summary span, .ledger-section-heading > span { color: var(--color-muted); font-size: 0.86rem; }
 .ledger-summary strong { color: #174f55; font-size: clamp(1rem, 3vw, 1.28rem); overflow-wrap: anywhere; }

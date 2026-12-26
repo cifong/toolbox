@@ -79,7 +79,7 @@ test('adds a custom category for the selected transaction type', async () => {
   expect(JSON.parse(localStorage.getItem('ledgerTransactions-test-user'))[0]).toMatchObject({ category: 'Pets' });
 });
 
-test('exports a fixed batch and removes only that batch after confirmation', async () => {
+test('exports a fixed batch and retains its wallet history after confirmation', async () => {
   const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
   renderLedger();
   await addTransaction(user, { amount: '12' });
@@ -94,9 +94,11 @@ test('exports a fixed batch and removes only that batch after confirmation', asy
   await addTransaction(user, { amount: '25' });
   const beforeConfirm = JSON.parse(localStorage.getItem('ledgerTransactions-test-user'));
   const second = beforeConfirm.find(item => item.id !== first.id);
-  await user.click(screen.getByRole('button', { name: 'Pasted successfully — remove these transactions' }));
+  await user.click(screen.getByRole('button', { name: 'Pasted successfully — mark as exported' }));
 
-  expect(JSON.parse(localStorage.getItem('ledgerTransactions-test-user'))).toEqual([second]);
+  expect(JSON.parse(localStorage.getItem('ledgerTransactions-test-user'))).toEqual([
+    second, expect.objectContaining({ ...first, exportedAt: expect.any(String) })
+  ]);
   expect(localStorage.getItem('ledgerPendingExport-test-user')).toBeNull();
 });
 
@@ -106,7 +108,7 @@ test('copies spreadsheet column headers separately from transaction exports', as
   renderLedger();
 
   await user.click(screen.getByRole('button', { name: 'Copy column headers' }));
-  expect(clipboardWrite).toHaveBeenCalledWith('ID\tDate\tType\tAmount\tCategory\tNote\tCurrency');
+  expect(clipboardWrite).toHaveBeenCalledWith('ID\tDate\tType\tAmount\tCategory\tNote\tCurrency\tWallet\tFrom wallet\tTo wallet');
 });
 
 test('exports all transactions from the oldest date through the selected date', async () => {
@@ -185,6 +187,97 @@ test('requires a positive amount', async () => {
   await user.type(screen.getByLabelText('Amount (NT$)'), '0');
   await user.click(screen.getByRole('button', { name: 'Add transaction' }));
 
-  expect(screen.getByText('Enter a date, category, and amount greater than NT$ 0.')).toBeInTheDocument();
+  expect(screen.getByText('Enter a date, category, wallet, and positive amount with at most two decimal places.')).toBeInTheDocument();
   expect(JSON.parse(localStorage.getItem('ledgerTransactions-test-user') || '[]')).toEqual([]);
+});
+
+test('records bank withdrawal and later EasyCard top-up without counting transfers as spending', () => {
+  renderLedger();
+  fireEvent.click(screen.getByRole('button', { name: 'Edit Bank' }));
+  fireEvent.change(screen.getByLabelText('Opening balance (NT$)'), { target: { value: '2000' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Save wallet' }));
+  fireEvent.click(screen.getByRole('button', { name: 'New transfer' }));
+  fireEvent.change(screen.getByLabelText('From wallet'), { target: { value: 'bank' } });
+  fireEvent.change(screen.getByLabelText('To wallet'), { target: { value: 'cash' } });
+  fireEvent.change(screen.getByLabelText('Transfer amount (NT$)'), { target: { value: '1000' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Record transfer' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Top up EasyCard' }));
+  expect(screen.getByLabelText('From wallet')).toHaveValue('cash');
+  expect(screen.getByLabelText('To wallet')).toHaveValue('easycard');
+  fireEvent.change(screen.getByLabelText('Transfer amount (NT$)'), { target: { value: '300' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Record transfer' }));
+  const summary = within(screen.getByRole('region', { name: 'Income and expense summary' }));
+  expect(summary.getAllByText('NT$ 0')).toHaveLength(3);
+  const wallets = within(screen.getByRole('region', { name: 'Wallets' }));
+  expect(wallets.getByText('NT$ 1,000')).toBeInTheDocument();
+  expect(wallets.getByText('NT$ 700')).toBeInTheDocument();
+  expect(wallets.getByText('NT$ 300')).toBeInTheDocument();
+  expect(JSON.parse(localStorage.getItem('ledgerTransactions-test-user'))).toHaveLength(2);
+  expect(screen.queryByRole('table')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'View EasyCard history' }));
+  expect(within(screen.getByRole('table')).getByText('Cash → EasyCard')).toBeInTheDocument();
+});
+
+test('creates a wallet with an opening balance and records spending from it', () => {
+  renderLedger();
+  fireEvent.change(screen.getByLabelText('Wallet name'), { target: { value: 'Travel card' } });
+  fireEvent.change(screen.getByLabelText('Wallet kind'), { target: { value: 'transit' } });
+  fireEvent.change(screen.getByLabelText('Opening balance (NT$)'), { target: { value: '100' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Add wallet' }));
+  const wallet = JSON.parse(localStorage.getItem('ledgerWallets-test-user')).find(item => item.name === 'Travel card');
+  fireEvent.change(screen.getByLabelText('Wallet', { exact: true }), { target: { value: wallet.id } });
+  fireEvent.change(screen.getByLabelText('Amount (NT$)'), { target: { value: '25' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Add transaction' }));
+  expect(JSON.parse(localStorage.getItem('ledgerTransactions-test-user'))[0].walletId).toBe(wallet.id);
+  const wallets = within(screen.getByRole('region', { name: 'Wallets' }));
+  expect(wallets.getByText('NT$ 75')).toBeInTheDocument();
+});
+
+test('preserves unreadable transactions and rejects writes over them', () => {
+  localStorage.setItem('ledgerTransactions-test-user', '{broken');
+  renderLedger();
+  expect(screen.getByRole('alert')).toHaveTextContent('preserved');
+  fireEvent.change(screen.getByLabelText('Amount (NT$)'), { target: { value: '10' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Add transaction' }));
+  expect(localStorage.getItem('ledgerTransactions-test-user')).toBe('{broken');
+});
+
+test('refreshes stale transactions before allowing a write', () => {
+  renderLedger();
+  const other = { id: 'other', date: '2026-11-23', type: 'income', amount: 20, category: 'Salary', walletId: 'bank', currency: 'TWD' };
+  localStorage.setItem('ledgerTransactions-test-user', JSON.stringify([other]));
+  fireEvent.change(screen.getByLabelText('Amount (NT$)'), { target: { value: '10' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Add transaction' }));
+  expect(JSON.parse(localStorage.getItem('ledgerTransactions-test-user'))).toEqual([other]);
+  fireEvent.click(screen.getByRole('button', { name: 'Add transaction' }));
+  expect(JSON.parse(localStorage.getItem('ledgerTransactions-test-user'))).toHaveLength(2);
+});
+
+test('rejects excess precision and sums cents without floating point drift', () => {
+  renderLedger();
+  const amount = screen.getByLabelText('Amount (NT$)');
+  const add = screen.getByRole('button', { name: 'Add transaction' });
+  fireEvent.change(amount, { target: { value: '0.001' } });
+  fireEvent.click(add);
+  expect(localStorage.getItem('ledgerTransactions-test-user')).toBeNull();
+  for (const value of ['0.1', '0.2']) {
+    fireEvent.change(amount, { target: { value } });
+    fireEvent.click(add);
+  }
+  expect(within(screen.getByRole('region', { name: 'Income and expense summary' })).getByText('NT$ 0.3')).toBeInTheDocument();
+});
+
+test('filters a custom category named all separately from all categories', () => {
+  renderLedger();
+  fireEvent.change(screen.getByLabelText('Category name'), { target: { value: 'all' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Add category' }));
+  fireEvent.change(screen.getByLabelText('Amount (NT$)'), { target: { value: '10' } });
+  fireEvent.change(document.getElementById('ledger-category'), { target: { value: 'all' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Add transaction' }));
+  fireEvent.change(screen.getByLabelText('Amount (NT$)'), { target: { value: '20' } });
+  fireEvent.change(document.getElementById('ledger-category'), { target: { value: 'Dining' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Add transaction' }));
+  const region = screen.getByRole('region', { name: 'Transactions' });
+  fireEvent.change(within(region).getByLabelText('Category'), { target: { value: 'category:all' } });
+  expect(within(region).getAllByRole('row')).toHaveLength(2);
 });
