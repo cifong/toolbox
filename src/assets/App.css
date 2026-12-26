@@ -852,6 +852,7 @@ a {
 .settings-section { display: flex; flex-direction: column; gap: 12px; max-width: 700px; padding: 18px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 11px; }
 .settings-section h2 { color: #23464d; font-size: 1.12rem; }
 .settings-section > p { color: var(--color-muted); }
+.settings-section textarea { width: 100%; min-height: 88px; padding: 10px; color: var(--color-ink); background: #fff; border: 1px solid #bdcdd1; border-radius: 8px; font: 0.82rem/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
 .drive-player-setup { display: flex; flex-direction: column; gap: 12px; width: min(100%, 520px); margin: 0 auto; }
 .drive-player-setup label { display: flex; flex-direction: column; gap: 6px; color: var(--color-muted); font-size: 0.9rem; font-weight: 650; }
 .drive-player-setup input { width: 100%; }

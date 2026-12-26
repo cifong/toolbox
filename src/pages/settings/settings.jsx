@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { useAuth, useStorage } from "hooks/customhooks";
+import SettingsDataExport from "./SettingsDataExport";
 
 const emptyDriveSettings = { apiKey: "", folderId: "" };
 
@@ -63,6 +64,7 @@ export default function Settings() {
                 </p>
                 <Link className="settings-player-link" to="/player">前往隨身雲端播放器</Link>
             </section>
+            <SettingsDataExport key={token} token={token} />
         </section>
     );
 }

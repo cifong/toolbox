@@ -69,6 +69,8 @@
 - **Settings**：管理 Google Drive 播放器的 API Key 與資料夾 ID；透過 `useStorage` 依登入名稱保存於目前瀏覽器的 `localStorage`，沿用 `drivePlayerSettings-${token}` 儲存鍵。API Key 欄位以密碼欄位遮蔽顯示，但資料仍以未加密形式存於瀏覽器。頁面提供前往 Cloud Player 的連結。
 - **Cloud Player**：從上述設定讀取 Google Drive API Key 與資料夾 ID，載入資料夾內的 MP3、MP4 檔案播放。尚未設定時提供前往 Settings 的入口；讀取資料夾失敗時提供編輯設定入口；成功載入播放清單後不顯示播放器內的編輯入口。此 API Key 模式需資料夾與媒體檔案可公開讀取；私人 Drive 存取需另行整合 Google OAuth。尚未實作 Google 試算表設定同步。
 
+Settings 的資料匯出區提供 Ledger 試算表批次匯出、習慣與打卡資料複製，以及 JSON 下載。JSON 包含目前帳號的帳本交易、錢包、分類、待確認匯出狀態、習慣與打卡資料，排除登入狀態及 Drive 設定。目前沒有 JSON 還原功能。習慣與打卡只包含現有儲存狀態。
+
 `src/data/weather.js` 對 `https://api.open-meteo.com/v1/forecast` 發出 `fetch`，傳送緯度、經度、每日欄位、時間格式、預報天數及時區，並將回傳值轉換成元件使用的欄位。程式碼沒有配置 API key 或環境變數。API 可用性及實際回應未於本次檢查驗證。
 
 ## 品質與部署設定
