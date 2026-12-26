@@ -8,6 +8,7 @@ beforeEach(() => {
   localStorage.clear();
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date('2026-11-23T12:00:00'));
+  userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
 });
 
 afterEach(() => {

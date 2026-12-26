@@ -75,5 +75,5 @@
 
 - 沒有獨立 lint script 或 Prettier 設定檔。
 - 測試由 `npm test` 執行，使用 Vitest、jsdom 與 React Testing Library；涵蓋登入與路由、導覽、`useStorage`、習慣追蹤、Ledger、打卡、Settings 與 Cloud Player，以及天氣資料請求。案例數以目前測試檔及實際執行輸出為準。
-- `.github/workflows/ci.yml` 在針對 `main` 的 Pull Request 與推送時執行 `npm ci`、`npm test` 和 `npm run build`，不會自動部署。遠端工作流程尚未經 GitHub 實際執行確認。
-- GitHub Pages 設定位於 `package.json` 與 `vite.config.mjs`：`homepage` 指向 `https://cifong.github.io/toolbox`，Vite `base` 為 `/toolbox/`，建置輸出至 `build/`；手動 `deploy` script 使用 `gh-pages -d build`。`HashRouter` 支援以 hash 表示前端路徑。
+- `.github/workflows/ci.yml` 在針對 `main` 的 Pull Request 與推送時執行 `npm ci`、`npm test` 和 `npm run build`。推送 `main` 且檢查成功後，會將 `build/` 發布至 GitHub Pages。遠端工作流程尚未經 GitHub 實際執行確認。
+- GitHub Pages 設定位於 `package.json` 與 `vite.config.mjs`：`homepage` 指向 `https://cifong.github.io/toolbox`，Vite `base` 為 `/toolbox/`，建置輸出至 `build/`。自動發布需在 repository 的 Pages 設定選擇 GitHub Actions。既有手動 `deploy` script 使用 `gh-pages -d build`；`HashRouter` 支援以 hash 表示前端路徑。

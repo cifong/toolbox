@@ -24,13 +24,17 @@ npm start
 | `npm test` | 執行 Vitest 測試 |
 | `npm run build` | 建置正式版至 `build/` |
 | `npm run preview` | 本機預覽正式建置 |
-| `npm run deploy` | 先執行 `predeploy` 建置，再使用 `gh-pages -d build` 發布 |
+| `npm run deploy` | 舊式分支發布指令，先建置再以 `gh-pages` 更新遠端分支 |
 
 測試使用 Vitest、jsdom 與 React Testing Library，涵蓋登入與路由、導覽、`useStorage`、習慣追蹤、Ledger、打卡、Settings 與 Cloud Player，以及天氣資料請求。測試檔與案例以目前原始碼及 `npm test` 的實際輸出為準。
 
 ## 部署
 
-`package.json` 設定 `homepage` 為 <https://cifong.github.io/toolbox>，`predeploy` 建置 `build/`，`deploy` 使用 `gh-pages` 發布。部署指令會更新遠端 GitHub Pages 內容；執行前請先確認變更與目標 repository。GitHub Pages repository 設定及目前線上發布狀態尚未確認。
+`.github/workflows/ci.yml` 會在推送 `main` 或建立指向 `main` 的 Pull Request 時執行 `npm ci`、`npm test`、`npm run build`。只有推送至 `main` 且測試與建置成功時，才會將 `build/` 自動發布至 GitHub Pages。Pull Request 不會部署。
+
+首次使用時，請在 GitHub repository 的 **Settings → Pages → Build and deployment → Source** 選擇 **GitHub Actions**。之後推送至 `main` 即可，執行結果可在 **Actions** 查看。網站預期位址為 <https://cifong.github.io/toolbox>；遠端設定與實際發布仍需在 GitHub 確認。
+
+既有 `npm run deploy` 仍會更新 `gh-pages` 分支。採用上述 Actions 方式後不需要執行此指令。
 
 應用程式使用 `HashRouter`，路由網址包含 `#`。這是目前程式碼的設定，不代表已驗證線上部署成功。
 
